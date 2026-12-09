@@ -62,13 +62,19 @@ export function StaffOrderControls({ order, item, plan, balance }: { order: Orde
       ? await supabase.rpc('record_cash_payment', { p_order_id: order.id, ...args })
       : await supabase.rpc('record_pre_need_cash_payment', { p_plan_id: plan?.id, ...args })
     setBusy(false)
-    if (result.error) { setError(result.error.message.slice(0, 200)); return }
+    if (result.error) {
+      const message = result.error.message
+      setError(message.includes('gen_random_bytes')
+        ? 'Payment was not recorded. The Supabase cash-payment function is missing pgcrypto or cannot find it in its search path.'
+        : message.slice(0, 200))
+      return
+    }
     const data = Array.isArray(result.data) ? result.data[0] : result.data
     if (!data?.receipt_number) { setError('The payment did not return a receipt. Please check the payment history.'); return }
     const { data: authData } = await supabase.auth.getUser()
     setReceipt({ receipt_number: data.receipt_number, amount_centavos: amount, payment_type: paymentType, customer_name: order.customer_name, received_at: new Date().toISOString(), tracking_reference: order.tracking_reference, received_by: authData.user?.email ?? 'Authorized staff' })
     setIdempotencyKey(crypto.randomUUID())
-    router.refresh()
+    router.push('/staff/transactions')
   }
 
   return <div className="mt-4 border-t border-border pt-4">

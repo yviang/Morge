@@ -27,6 +27,16 @@ export default async function AccountPage() {
   ])
   const planIds = (plans ?? []).map((plan) => plan.id)
   const { data: schedules } = planIds.length ? await supabase.from('installment_schedules').select('id,plan_id,installment_number,due_date,amount_due_centavos,amount_paid_centavos,status').in('plan_id', planIds).order('due_date') : { data: [] }
+  const relatedOrderIds = [...new Set([
+    ...(orders ?? []).map((order) => order.id),
+    ...(payments ?? []).flatMap((payment) => payment.order_id ? [payment.order_id] : []),
+    ...(plans ?? []).map((plan) => plan.order_id),
+  ])]
+  const { data: paymentOrders } = relatedOrderIds.length
+    ? await supabase.from('orders').select('id,tracking_reference').in('id', relatedOrderIds)
+    : { data: [] }
+  const referenceByOrder = new Map((paymentOrders ?? []).map((order) => [order.id, order.tracking_reference]))
+  const orderByPlan = new Map((plans ?? []).map((plan) => [plan.id, plan.order_id]))
   const paidByPlan = new Map<string, number>()
   for (const payment of payments ?? []) if (payment.plan_id) paidByPlan.set(payment.plan_id, (paidByPlan.get(payment.plan_id) ?? 0) + Number(payment.amount_centavos))
   const staff = profile?.role === 'administrator' || profile?.role === 'cashier'
@@ -52,7 +62,7 @@ export default async function AccountPage() {
         })}</div> : <p className="mt-5 text-sm text-muted-foreground">No memorial plan requests yet. Browse the plans configured by the funeral home.</p>}
       </section>
 
-      <section id="payments" className="scroll-mt-6 surface p-5 sm:p-7"><p className="eyebrow">Payment history</p><h2 className="mt-1 font-serif text-2xl">Cash payments and receipts</h2>{(payments ?? []).length ? <div className="mt-4 divide-y divide-border">{(payments ?? []).map((payment) => <div key={payment.id} className="flex flex-wrap items-center justify-between gap-3 py-3 text-sm"><div><p className="font-medium capitalize">{payment.payment_type.replaceAll('_', ' ')}</p><p className="mt-1 text-xs text-muted-foreground">{localDate(payment.received_at)}</p></div><p className="font-semibold">{formatPeso(payment.amount_centavos)}</p></div>)}</div> : <p className="mt-4 text-sm text-muted-foreground">No payments have been recorded.</p>}
+      <section id="payments" className="scroll-mt-6 surface p-5 sm:p-7"><p className="eyebrow">Payment history</p><h2 className="mt-1 font-serif text-2xl">Cash payments and receipts</h2>{(payments ?? []).length ? <div className="mt-4 divide-y divide-border">{(payments ?? []).map((payment) => { const orderId = payment.order_id ?? (payment.plan_id ? orderByPlan.get(payment.plan_id) : null); const reference = orderId ? referenceByOrder.get(orderId) : null; return <div key={payment.id} className="flex flex-wrap items-center justify-between gap-3 py-3 text-sm"><div><p className="font-medium capitalize">{payment.payment_type.replaceAll('_', ' ')}</p><p className="mt-1 text-xs text-muted-foreground">{localDate(payment.received_at)}</p>{reference && <p className="mt-1 font-mono text-xs text-muted-foreground">Request reference: {reference}</p>}</div><p className="font-semibold">{formatPeso(payment.amount_centavos)}</p></div>})}</div> : <p className="mt-4 text-sm text-muted-foreground">No payments have been recorded.</p>}
         {(receipts ?? []).length > 0 && <details className="mt-4 border-t border-border pt-4"><summary className="cursor-pointer text-sm font-semibold">Receipt records ({receipts?.length})</summary><div className="mt-3 grid gap-3 sm:grid-cols-2">{(receipts ?? []).map((receipt) => <CustomerReceipt key={receipt.id} receipt={receipt} />)}</div></details>}
       </section>
       </div>

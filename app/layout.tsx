@@ -13,12 +13,12 @@ const cormorant = Cormorant_Garamond({
 
 export const metadata: Metadata = {
   title: {
-    default: 'ELORIA FUNERAL HOME',
-    template: '%s | ELORIA FUNERAL HOME',
+    default: 'REST ‘N PAY FUNERAL SERVICES AND MEMORIAL PLAN',
+    template: '%s | REST ‘N PAY FUNERAL SERVICES AND MEMORIAL PLAN',
   },
   description:
     'Compassionate funeral care, casket choices, immediate requests, and cash-only memorial plans for families in the Philippines.',
-  applicationName: 'ELORIA FUNERAL HOME',
+  applicationName: 'REST ‘N PAY FUNERAL SERVICES AND MEMORIAL PLAN',
   generator: 'v0.app',
   icons: {
     icon: '/icon.svg',

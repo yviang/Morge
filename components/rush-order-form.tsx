@@ -17,8 +17,8 @@ export function RushOrderForm({ casket }: { casket: CatalogCasket }) {
     setError('')
     setBusy(true)
     const supabase = createClient()
-    const { data: auth, error: authError } = await supabase.auth.getUser()
-    if (!auth.user) {
+    const { data: auth, error: authError } = await supabase.auth.getSession()
+    if (!auth.session) {
       window.location.assign('/auth/login?next=%2Fcaskets')
       return
     }
@@ -37,8 +37,8 @@ export function RushOrderForm({ casket }: { casket: CatalogCasket }) {
     setBusy(true)
     const form = new FormData(event.currentTarget)
     const supabase = createClient()
-    const { data: auth, error: authError } = await supabase.auth.getUser()
-    if (!auth.user) {
+    const { data: auth, error: authError } = await supabase.auth.getSession()
+    if (!auth.session) {
       setBusy(false)
       window.location.assign('/auth/login?next=%2Fcaskets')
       return

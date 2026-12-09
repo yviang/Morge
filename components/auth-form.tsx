@@ -5,10 +5,21 @@ import { useState, type FormEvent } from 'react'
 import { useRouter } from 'next/navigation'
 import { createClient } from '@/lib/supabase/client'
 
+function getRequestedPath(fallback: string) {
+  const requestedPath = new URLSearchParams(window.location.search).get('next')
+  if (!requestedPath) return fallback
+  const target = new URL(requestedPath, window.location.origin)
+  return target.origin === window.location.origin
+    ? `${target.pathname}${target.search}${target.hash}`
+    : fallback
+}
+
 function signUpRedirect() {
   const configured = process.env.NEXT_PUBLIC_DEV_SUPABASE_REDIRECT_URL
   const redirect = configured ? new URL(configured) : new URL('/auth/callback', window.location.origin)
-  redirect.searchParams.set('next', '/auth/sign-up-success')
+  const success = new URL('/auth/sign-up-success', window.location.origin)
+  success.searchParams.set('next', getRequestedPath('/account'))
+  redirect.searchParams.set('next', `${success.pathname}${success.search}`)
   return redirect.toString()
 }
 
@@ -51,7 +62,7 @@ export function AuthForm({ mode }: { mode: 'login' | 'sign-up' }) {
       })
       setBusy(false)
       if (error) { setIsError(true); setMessage(authErrorMessage(error.code, true)); return }
-      if (data.session) { router.replace('/account'); router.refresh(); return }
+      if (data.session) { router.replace(getRequestedPath('/account')); router.refresh(); return }
       setMessage('Check your email to confirm your account, then sign in.')
       return
     }
@@ -78,7 +89,7 @@ export function AuthForm({ mode }: { mode: 'login' | 'sign-up' }) {
 
     const destination = profile?.role === 'administrator' || profile?.role === 'cashier'
       ? '/staff'
-      : '/account'
+      : getRequestedPath('/account')
     router.replace(destination)
     router.refresh()
   }

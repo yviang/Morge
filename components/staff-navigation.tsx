@@ -1,14 +1,13 @@
 import Link from 'next/link'
-import { BookOpen, Boxes, ClipboardList, Home, Package, Receipt } from 'lucide-react'
 import { SignOutButton } from '@/components/sign-out-button'
 
 const navigation = [
-  { href: '/staff', label: 'Overview', section: 'overview', icon: Home },
-  { href: '/staff/catalog', label: 'Catalogs', section: 'catalog', icon: Package, adminOnly: true },
-  { href: '/staff/plans', label: 'Memorial plans', section: 'plans', icon: BookOpen, adminOnly: true },
-  { href: '/staff/inventory', label: 'Inventory', section: 'inventory', icon: Boxes, adminOnly: true },
-  { href: '/staff/orders', label: 'Order management', section: 'orders', icon: ClipboardList },
-  { href: '/staff/transactions', label: 'Cash transactions', section: 'transactions', icon: Receipt },
+  { href: '/staff', label: 'Overview', section: 'overview' },
+  { href: '/staff/catalog', label: 'Catalogs', section: 'catalog', adminOnly: true },
+  { href: '/staff/plans', label: 'Memorial plans', section: 'plans', adminOnly: true },
+  { href: '/staff/inventory', label: 'Inventory', section: 'inventory', adminOnly: true },
+  { href: '/staff/orders', label: 'Order management', section: 'orders' },
+  { href: '/staff/transactions', label: 'Cash transactions', section: 'transactions' },
 ]
 
 type StaffSection = 'overview' | 'catalog' | 'plans' | 'inventory' | 'orders' | 'transactions'
@@ -45,7 +44,7 @@ export function StaffNavigation({
       <nav aria-label="Staff sections" className="mt-3 grid grid-cols-2 gap-1 lg:block">
         {navigation
           .filter((item) => !item.adminOnly || isAdministrator)
-          .map(({ href, label, section, icon: Icon }) => {
+          .map(({ href, label, section }) => {
             const active = activeSection === section
             return (
               <Link
@@ -58,7 +57,6 @@ export function StaffNavigation({
                     : 'border-transparent text-primary-foreground/80 hover:bg-white/10 hover:text-primary-foreground'
                 }`}
               >
-                <Icon size={16} aria-hidden="true" className="shrink-0 text-accent" />
                 <span>{label}</span>
               </Link>
             )

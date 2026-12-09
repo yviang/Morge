@@ -4,7 +4,6 @@ import { createClient } from '@/lib/supabase/server'
 import { formatPeso } from '@/components/casket-card'
 import { StaffOrderControls } from '@/components/staff-order-controls'
 import { StaffNavigation } from '@/components/staff-navigation'
-import { SignOutButton } from '@/components/sign-out-button'
 
 export const dynamic = 'force-dynamic'
 
@@ -42,9 +41,11 @@ export default async function StaffPage() {
   const plansByOrder = new Map(planRows.map((plan) => [plan.order_id, plan]))
   const itemByOrder = new Map(itemRows.map((item) => [item.order_id, item]))
 
-  return <main className="min-h-screen pb-14"><header className="border-b border-border bg-card"><div className="page-shell flex flex-wrap items-center justify-between gap-4 py-5"><div><h1 className="font-serif text-3xl">Staff dashboard</h1><p className="mt-1 text-sm text-muted-foreground">Signed in as {profile?.full_name || auth.user.email} · <span className="capitalize">{profile?.role}</span></p></div><div className="flex items-center gap-3">{profile?.role === 'cashier' && <Link href="/account" className="text-sm font-semibold text-primary">Customer view</Link>}<SignOutButton /></div></div></header>
-    <StaffNavigation isAdministrator={profile?.role === 'administrator'} />
-    <div className="page-shell mt-7 grid gap-7">
+  return <main className="min-h-screen bg-background lg:flex">
+    <StaffNavigation isAdministrator={profile?.role === 'administrator'} activeSection="overview" fullName={profile?.full_name} email={auth.user.email} role={profile?.role ?? 'staff'} />
+    <div className="min-w-0 flex-1">
+      <header className="border-b border-border bg-card"><div className="page-shell flex flex-wrap items-center justify-between gap-4 py-5"><div><h1 className="font-serif text-3xl">Staff dashboard</h1><p className="mt-1 text-sm text-muted-foreground">Signed in as {profile?.full_name || auth.user.email} · <span className="capitalize">{profile?.role}</span></p></div>{profile?.role === 'cashier' && <Link href="/account" className="text-sm font-semibold text-primary">Customer view</Link>}</div></header>
+      <div className="page-shell mt-7 grid gap-7">
       <section id="overview" aria-label="Business overview" className="scroll-mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-5"><Metric label="Cash recorded" value={formatPeso(sales)} /><Metric label="Open balances" value={formatPeso(outstanding)} /><Metric label="Customers" value={String(customerCount ?? 0)} /><Metric label="Active plans" value={String(activePlans)} /><Metric label="Orders" value={String(totalOrders)} /></section>
       <section id="orders" className="scroll-mt-6 surface p-5 sm:p-7"><p className="eyebrow">Order management</p><h2 className="mt-1 font-serif text-2xl">Rush Orders and Pre-Need requests</h2>{orderRows.length ? <div className="mt-5 grid gap-4">{orderRows.map((order) => {
         const item = itemByOrder.get(order.id)
@@ -53,6 +54,7 @@ export default async function StaffPage() {
         return <article className="rounded-xl border border-border p-4 sm:p-5" key={order.id}><div className="flex flex-wrap items-start justify-between gap-4"><div><p className="text-xs font-semibold uppercase tracking-wide text-primary">{order.order_kind === 'rush' ? 'Rush Order' : plan?.arrangement === 'reservation' ? 'Reservation plan' : 'Ownership plan'}</p><h3 className="mt-1 text-lg font-semibold">{order.customer_name}</h3><p className="mt-1 font-mono text-xs text-muted-foreground">{order.tracking_reference}</p></div><span className="rounded-full bg-muted px-3 py-1 text-xs font-semibold capitalize">{order.status.replaceAll('_', ' ')}</span></div><div className="mt-4 grid gap-2 text-sm sm:grid-cols-2 lg:grid-cols-4"><p><span className="text-muted-foreground">Item: </span>{item?.item_name_snapshot ?? plan?.terms_snapshot.package_name as string ?? 'Plan request'}{item?.quantity ? ` × ${item.quantity}` : ''}</p><p><span className="text-muted-foreground">Total: </span>{formatPeso(order.total_centavos)}</p><p><span className="text-muted-foreground">Phone: </span><a href={`tel:${order.customer_phone}`} className="underline underline-offset-2">{order.customer_phone}</a></p><p><span className="text-muted-foreground">Received: </span>{new Intl.DateTimeFormat('en-PH', { dateStyle: 'medium', timeZone: 'Asia/Manila' }).format(new Date(order.created_at))}</p>{order.customer_email && <p><span className="text-muted-foreground">Email: </span><a href={`mailto:${order.customer_email}`} className="underline underline-offset-2">{order.customer_email}</a></p>}{order.fulfillment_method === 'delivery' && <p className="sm:col-span-2"><span className="text-muted-foreground">Delivery: </span>{order.delivery_address}</p>}{order.notes && <p className="sm:col-span-2"><span className="text-muted-foreground">Notes: </span>{order.notes}</p>}</div><StaffOrderControls order={order} item={item} plan={plan} balance={balance} /></article>
       })}</div> : <p className="mt-4 text-sm text-muted-foreground">No requests have been submitted yet.</p>}</section>
       <section id="transactions" className="scroll-mt-6 surface p-5 sm:p-7"><p className="eyebrow">Recent cash transactions</p><h2 className="mt-1 font-serif text-2xl">Latest payments</h2>{paymentRows.length ? <div className="mt-4 divide-y divide-border">{paymentRows.slice(0, 10).map((payment) => { const order = orderRows.find((row) => row.id === payment.order_id); return <div key={payment.id} className="flex flex-wrap items-center justify-between gap-3 py-3 text-sm"><div><p className="font-semibold">{order?.customer_name ?? 'Customer'}</p><p className="mt-1 text-xs capitalize text-muted-foreground">{payment.payment_type.replaceAll('_', ' ')} · {new Intl.DateTimeFormat('en-PH', { dateStyle: 'medium', timeZone: 'Asia/Manila' }).format(new Date(payment.received_at))}</p></div><p className="font-semibold">{formatPeso(payment.amount_centavos)}</p></div>})}</div> : <p className="mt-4 text-sm text-muted-foreground">No payments have been recorded yet.</p>}</section>
+      </div>
     </div>
   </main>
 }

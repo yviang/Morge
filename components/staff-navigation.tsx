@@ -3,15 +3,15 @@ import { BookOpen, Boxes, ClipboardList, Home, Package, Receipt } from 'lucide-r
 import { SignOutButton } from '@/components/sign-out-button'
 
 const navigation = [
-  { href: '/staff#overview', label: 'Overview', section: 'overview', icon: Home },
+  { href: '/staff', label: 'Overview', section: 'overview', icon: Home },
   { href: '/staff/catalog', label: 'Catalogs', section: 'catalog', icon: Package, adminOnly: true },
   { href: '/staff/plans', label: 'Memorial plans', section: 'plans', icon: BookOpen, adminOnly: true },
   { href: '/staff/inventory', label: 'Inventory', section: 'inventory', icon: Boxes, adminOnly: true },
-  { href: '/staff#orders', label: 'Order management', section: 'orders', icon: ClipboardList },
-  { href: '/staff#transactions', label: 'Cash transactions', section: 'transactions', icon: Receipt },
+  { href: '/staff/orders', label: 'Order management', section: 'orders', icon: ClipboardList },
+  { href: '/staff/transactions', label: 'Cash transactions', section: 'transactions', icon: Receipt },
 ]
 
-type StaffSection = 'overview' | 'catalog' | 'plans' | 'inventory'
+type StaffSection = 'overview' | 'catalog' | 'plans' | 'inventory' | 'orders' | 'transactions'
 
 export function StaffNavigation({
   isAdministrator,

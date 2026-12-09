@@ -18,15 +18,16 @@ export function RushOrderForm({ casket }: { casket: CatalogCasket }) {
     setBusy(true)
     const supabase = createClient()
     const { data: auth, error: authError } = await supabase.auth.getUser()
-    setBusy(false)
-    if (authError) {
-      setError('We could not verify your sign-in. Please try again.')
-      return
-    }
     if (!auth.user) {
       window.location.assign('/auth/login?next=%2Fcaskets')
       return
     }
+    if (authError) {
+      setBusy(false)
+      setError('We could not verify your sign-in. Please try again.')
+      return
+    }
+    setBusy(false)
     form.requestSubmit()
   }
 
@@ -37,14 +38,14 @@ export function RushOrderForm({ casket }: { casket: CatalogCasket }) {
     const form = new FormData(event.currentTarget)
     const supabase = createClient()
     const { data: auth, error: authError } = await supabase.auth.getUser()
-    if (authError) {
-      setBusy(false)
-      setError('We could not verify your sign-in. Please try again.')
-      return
-    }
     if (!auth.user) {
       setBusy(false)
       window.location.assign('/auth/login?next=%2Fcaskets')
+      return
+    }
+    if (authError) {
+      setBusy(false)
+      setError('We could not verify your sign-in. Please try again.')
       return
     }
     const { data, error: requestError } = await supabase.rpc('create_rush_order', {
@@ -109,11 +110,7 @@ export function RushOrderForm({ casket }: { casket: CatalogCasket }) {
           <label className="field-label sm:col-span-2">Notes (optional)<textarea className="field min-h-16" name="notes" maxLength={500} /></label>
           {error && <p className="text-sm text-destructive sm:col-span-2" role="alert">{error}</p>}
           <p className="text-xs leading-relaxed text-muted-foreground sm:col-span-2">This is a request, not a confirmed order. Payment is cash only and is arranged with the funeral home.</p>
-          <p className="text-xs leading-relaxed text-muted-foreground sm:col-span-2">
-            Sign in before sending so this request and its tracking reference are linked to your customer account.
-          </p>
           <button className="rounded-full bg-primary px-5 py-3 text-sm font-semibold text-primary-foreground disabled:opacity-60 sm:col-span-2" type="button" onClick={(event) => checkSignIn(event.currentTarget.form)} disabled={busy}>{busy ? 'Checking sign-in…' : 'Send request'}</button>
-          <p className="text-center text-xs text-muted-foreground sm:col-span-2">Your tracking reference will appear here after your request is successfully sent.</p>
         </form>
       )}
       </dialog>

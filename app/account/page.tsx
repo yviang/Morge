@@ -5,7 +5,7 @@ import { formatPeso } from '@/components/casket-card'
 import { ProfileEditor } from '@/components/profile-editor'
 import { PlanClaimButton } from '@/components/plan-claim-button'
 import { CustomerReceipt } from '@/components/customer-receipt'
-import { SiteFrame } from '@/components/site-shell'
+import { CustomerNavigation } from '@/components/customer-navigation'
 
 export const dynamic = 'force-dynamic'
 
@@ -31,16 +31,18 @@ export default async function AccountPage() {
   for (const payment of payments ?? []) if (payment.plan_id) paidByPlan.set(payment.plan_id, (paidByPlan.get(payment.plan_id) ?? 0) + Number(payment.amount_centavos))
   const staff = profile?.role === 'administrator' || profile?.role === 'cashier'
 
-  return <SiteFrame><main className="min-h-screen pb-16">
-    <header className="border-b border-border bg-card"><div className="page-shell flex flex-wrap items-center justify-between gap-4 py-5"><h1 className="font-serif text-3xl">Your account</h1>{staff && <Link href="/staff" className="rounded-full bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground">Staff dashboard</Link>}</div></header>
-    <div className="page-shell mt-8 grid gap-6">
-      <section className="surface p-5 sm:p-7"><div className="mb-5 flex flex-wrap items-start justify-between gap-3"><div><p className="eyebrow">Profile</p><h2 className="mt-1 font-serif text-2xl">Your contact details</h2></div><span className="rounded-full bg-muted px-3 py-1 text-xs font-semibold capitalize">{profile?.role ?? 'customer'}</span></div><p className="mb-5 text-sm text-muted-foreground">Signed in as {auth.user.email}</p><ProfileEditor name={profile?.full_name ?? ''} phone={profile?.phone ?? ''} /></section>
+  return <main className="min-h-screen bg-background lg:flex">
+    <CustomerNavigation fullName={profile?.full_name} email={auth.user.email} role={profile?.role ?? 'customer'} isStaff={staff} />
+    <div className="min-w-0 flex-1">
+      <header className="border-b border-border bg-card"><div className="page-shell flex flex-wrap items-center justify-between gap-4 py-5"><div><Link href="/" className="text-sm text-muted-foreground hover:text-foreground">← Home</Link><h1 className="mt-2 font-serif text-3xl">Your account</h1></div></div></header>
+      <div className="page-shell mt-8 grid gap-6 pb-16">
+      <section id="profile" className="scroll-mt-6 surface p-5 sm:p-7"><div className="mb-5 flex flex-wrap items-start justify-between gap-3"><div><p className="eyebrow">Profile</p><h2 className="mt-1 font-serif text-2xl">Your contact details</h2></div><span className="rounded-full bg-muted px-3 py-1 text-xs font-semibold capitalize">{profile?.role ?? 'customer'}</span></div><p className="mb-5 text-sm text-muted-foreground">Signed in as {auth.user.email}</p><ProfileEditor name={profile?.full_name ?? ''} phone={profile?.phone ?? ''} /></section>
 
-      <section className="surface p-5 sm:p-7"><div className="flex flex-wrap items-end justify-between gap-3"><div><p className="eyebrow">Rush Orders</p><h2 className="mt-1 font-serif text-2xl">Your recent requests</h2></div><Link href="/caskets" className="text-sm font-semibold text-primary underline underline-offset-4">Browse caskets</Link></div>
+      <section id="requests" className="scroll-mt-6 surface p-5 sm:p-7"><div className="flex flex-wrap items-end justify-between gap-3"><div><p className="eyebrow">Rush Orders</p><h2 className="mt-1 font-serif text-2xl">Your recent requests</h2></div><Link href="/caskets" className="text-sm font-semibold text-primary underline underline-offset-4">Browse caskets</Link></div>
         {(orders ?? []).filter((order) => order.order_kind === 'rush').length ? <div className="mt-5 divide-y divide-border">{(orders ?? []).filter((order) => order.order_kind === 'rush').map((order) => <div className="grid gap-3 py-4 sm:grid-cols-[1fr_auto_auto] sm:items-center" key={order.id}><div><p className="font-semibold">Request <span className="font-mono text-sm">{order.tracking_reference}</span></p><p className="mt-1 text-xs text-muted-foreground">{localDate(order.created_at)} · {order.fulfillment_method}</p><Link href={`/track?reference=${encodeURIComponent(order.tracking_reference)}`} className="mt-2 inline-block text-xs font-semibold text-primary underline underline-offset-4">Track this request</Link></div><span className="w-fit rounded-full bg-muted px-3 py-1 text-xs font-medium capitalize">{order.status.replaceAll('_', ' ')}</span><p className="text-sm font-semibold">{formatPeso(order.total_centavos)}</p></div>)}</div> : <p className="mt-5 text-sm text-muted-foreground">You do not have any Rush Order requests yet.</p>}
       </section>
 
-      <section className="surface p-5 sm:p-7"><div className="flex flex-wrap items-end justify-between gap-3"><div><p className="eyebrow">Pre-Need</p><h2 className="mt-1 font-serif text-2xl">Your memorial plans</h2></div><Link href="/memorial-plans" className="text-sm font-semibold text-primary underline underline-offset-4">Explore plans</Link></div>
+      <section id="plans" className="scroll-mt-6 surface p-5 sm:p-7"><div className="flex flex-wrap items-end justify-between gap-3"><div><p className="eyebrow">Pre-Need</p><h2 className="mt-1 font-serif text-2xl">Your memorial plans</h2></div><Link href="/memorial-plans" className="text-sm font-semibold text-primary underline underline-offset-4">Explore plans</Link></div>
         {(plans ?? []).length ? <div className="mt-5 grid gap-4">{(plans ?? []).map((plan) => {
           const schedulesForPlan = (schedules ?? []).filter((schedule) => schedule.plan_id === plan.id)
           const planPaid = paidByPlan.get(plan.id) ?? 0
@@ -50,9 +52,10 @@ export default async function AccountPage() {
         })}</div> : <p className="mt-5 text-sm text-muted-foreground">No memorial plan requests yet. Browse the plans configured by the funeral home.</p>}
       </section>
 
-      <section className="surface p-5 sm:p-7"><p className="eyebrow">Payment history</p><h2 className="mt-1 font-serif text-2xl">Cash payments and receipts</h2>{(payments ?? []).length ? <div className="mt-4 divide-y divide-border">{(payments ?? []).map((payment) => <div key={payment.id} className="flex flex-wrap items-center justify-between gap-3 py-3 text-sm"><div><p className="font-medium capitalize">{payment.payment_type.replaceAll('_', ' ')}</p><p className="mt-1 text-xs text-muted-foreground">{localDate(payment.received_at)}</p></div><p className="font-semibold">{formatPeso(payment.amount_centavos)}</p></div>)}</div> : <p className="mt-4 text-sm text-muted-foreground">No payments have been recorded.</p>}
+      <section id="payments" className="scroll-mt-6 surface p-5 sm:p-7"><p className="eyebrow">Payment history</p><h2 className="mt-1 font-serif text-2xl">Cash payments and receipts</h2>{(payments ?? []).length ? <div className="mt-4 divide-y divide-border">{(payments ?? []).map((payment) => <div key={payment.id} className="flex flex-wrap items-center justify-between gap-3 py-3 text-sm"><div><p className="font-medium capitalize">{payment.payment_type.replaceAll('_', ' ')}</p><p className="mt-1 text-xs text-muted-foreground">{localDate(payment.received_at)}</p></div><p className="font-semibold">{formatPeso(payment.amount_centavos)}</p></div>)}</div> : <p className="mt-4 text-sm text-muted-foreground">No payments have been recorded.</p>}
         {(receipts ?? []).length > 0 && <details className="mt-4 border-t border-border pt-4"><summary className="cursor-pointer text-sm font-semibold">Receipt records ({receipts?.length})</summary><div className="mt-3 grid gap-3 sm:grid-cols-2">{(receipts ?? []).map((receipt) => <CustomerReceipt key={receipt.id} receipt={receipt} />)}</div></details>}
       </section>
+      </div>
     </div>
-  </main></SiteFrame>
+  </main>
 }

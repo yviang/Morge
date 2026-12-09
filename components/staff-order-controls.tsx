@@ -65,7 +65,7 @@ export function StaffOrderControls({ order, item, plan, balance }: { order: Orde
     if (result.error) {
       const message = result.error.message
       setError(message.includes('gen_random_bytes')
-        ? 'Payment was not recorded. The Supabase cash-payment function is missing pgcrypto or cannot find it in its search path.'
+        ? `Payment was not recorded: ${message.slice(0, 200)}`
         : message.slice(0, 200))
       return
     }

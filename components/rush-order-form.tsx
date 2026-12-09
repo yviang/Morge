@@ -70,6 +70,7 @@ export function RushOrderForm({ casket }: { casket: CatalogCasket }) {
     if (resumedRequest.current) return
     const savedDraft = sessionStorage.getItem(pendingRequestKey)
     if (!savedDraft) return
+    const savedDraftValue = savedDraft
 
     let parsedDraft: unknown
     try {
@@ -97,7 +98,7 @@ export function RushOrderForm({ casket }: { casket: CatalogCasket }) {
         return
       }
       if (!auth.session) {
-        sessionStorage.setItem(pendingRequestKey, savedDraft)
+        sessionStorage.setItem(pendingRequestKey, savedDraftValue)
         return
       }
       dialogRef.current?.showModal()

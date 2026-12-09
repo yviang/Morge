@@ -104,7 +104,7 @@ export function AuthForm({ mode, nextPath }: { mode: 'login' | 'sign-up'; nextPa
       <label className="field-label">Password<input className="field" name="password" type="password" autoComplete={signingUp ? 'new-password' : 'current-password'} minLength={8} maxLength={72} required /></label>
       {message && <p className={isError ? 'text-sm text-destructive' : 'text-sm text-primary'} role={isError ? 'alert' : 'status'}>{message}</p>}
       <button type="submit" disabled={busy} className="mt-2 rounded-full bg-primary px-5 py-3 text-sm font-semibold text-primary-foreground disabled:opacity-60">{busy ? 'Please wait…' : signingUp ? 'Create account' : 'Sign in'}</button>
-      <p className="text-center text-sm text-muted-foreground">{signingUp ? 'Already have an account?' : 'New to ELORIA?'}{' '}<Link className="font-semibold text-primary underline underline-offset-4" href={alternateAuthHref}>{signingUp ? 'Sign in' : 'Create an account'}</Link></p>
+      <p className="text-center text-sm text-muted-foreground">{signingUp ? 'Already have an account?' : 'New to Rest ‘N Pay?'}{' '}<Link className="font-semibold text-primary underline underline-offset-4" href={alternateAuthHref}>{signingUp ? 'Sign in' : 'Create an account'}</Link></p>
     </form>
   )
 }

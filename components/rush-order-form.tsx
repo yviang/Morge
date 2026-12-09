@@ -5,7 +5,7 @@ import Link from 'next/link'
 import { createClient } from '@/lib/supabase/client'
 import type { CatalogCasket } from '@/components/casket-card'
 
-const pendingRequestKey = 'eloria-pending-casket-request'
+const pendingRequestKey = 'rest-n-pay-pending-casket-request'
 
 type RushOrderDraft = {
   casketId: string

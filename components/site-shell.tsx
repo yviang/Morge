@@ -12,11 +12,11 @@ export function SiteHeader() {
   return (
     <header className="border-b border-border bg-background">
       <div className="page-shell flex min-h-18 flex-wrap items-center justify-between gap-x-8 gap-y-3 py-4">
-        <Link href="/" className="flex items-center gap-3" aria-label="Eloria Funeral Home home">
-          <span className="flex size-10 items-center justify-center rounded-full bg-primary text-sm font-semibold text-primary-foreground">E</span>
+        <Link href="/" className="flex items-center gap-3" aria-label="Rest ‘N Pay Funeral Services and Memorial Plan home">
+          <span className="flex size-10 items-center justify-center rounded-full bg-primary text-sm font-semibold text-primary-foreground">R</span>
           <span className="leading-tight">
-            <span className="block font-serif text-lg font-semibold tracking-[0.16em]">ELORIA</span>
-            <span className="block text-xs tracking-wide text-muted-foreground">FUNERAL HOME</span>
+            <span className="block font-serif text-lg font-semibold">REST ‘N PAY</span>
+            <span className="block text-[0.65rem] tracking-wide text-muted-foreground">FUNERAL SERVICES AND MEMORIAL PLAN</span>
           </span>
         </Link>
         <nav aria-label="Main navigation" className="order-3 flex w-full flex-wrap items-center gap-x-5 gap-y-2 text-sm text-muted-foreground md:order-none md:w-auto">
@@ -33,7 +33,7 @@ export function SiteFooter() {
   return (
     <footer className="border-t border-border bg-card py-8">
       <div className="page-shell flex flex-col gap-5 text-sm text-muted-foreground sm:flex-row sm:items-center sm:justify-between">
-        <p>ELORIA FUNERAL HOME · Compassionate guidance for every family.</p>
+        <p>REST ‘N PAY FUNERAL SERVICES AND MEMORIAL PLAN · Compassionate guidance for every family.</p>
         <div className="flex flex-wrap gap-5">
           <Link href="/contact" className="hover:text-foreground">Contact</Link>
           <Link href="/track" className="hover:text-foreground">Track a request</Link>

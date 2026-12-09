@@ -43,9 +43,9 @@ export function CustomerNavigation({
 
   return (
     <aside className="flex flex-col bg-primary px-4 py-6 text-primary-foreground lg:sticky lg:top-0 lg:h-screen lg:min-h-screen lg:w-72 lg:shrink-0 lg:px-5">
-      <Link href="/" className="inline-flex w-fit flex-col px-2" aria-label="Eloria Funeral Home home">
-        <span className="font-serif text-2xl tracking-[0.2em]">ELORIA</span>
-        <span className="mt-1 text-[0.65rem] tracking-[0.22em] text-primary-foreground/65">FUNERAL HOME</span>
+      <Link href="/" className="inline-flex w-fit flex-col px-2" aria-label="Rest ‘N Pay Funeral Services and Memorial Plan home">
+        <span className="font-serif text-2xl tracking-[0.12em]">REST ‘N PAY</span>
+        <span className="mt-1 text-[0.65rem] tracking-[0.12em] text-primary-foreground/65">FUNERAL SERVICES AND MEMORIAL PLAN</span>
       </Link>
 
       <p className="mt-8 px-2 text-[0.65rem] font-semibold tracking-[0.2em] text-primary-foreground/65 lg:mt-12">MY ACCOUNT</p>

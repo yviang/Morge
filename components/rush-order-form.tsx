@@ -10,8 +10,25 @@ export function RushOrderForm({ casket }: { casket: CatalogCasket }) {
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   const [reference, setReference] = useState('')
-  const [authRequired, setAuthRequired] = useState(false)
   const [fulfillment, setFulfillment] = useState<'pickup' | 'delivery'>('pickup')
+
+  async function checkSignIn(form: HTMLFormElement | null) {
+    if (!form) return
+    setError('')
+    setBusy(true)
+    const supabase = createClient()
+    const { data: auth, error: authError } = await supabase.auth.getUser()
+    setBusy(false)
+    if (authError) {
+      setError('We could not verify your sign-in. Please try again.')
+      return
+    }
+    if (!auth.user) {
+      window.location.assign('/auth/login?next=%2Fcaskets')
+      return
+    }
+    form.requestSubmit()
+  }
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -27,7 +44,7 @@ export function RushOrderForm({ casket }: { casket: CatalogCasket }) {
     }
     if (!auth.user) {
       setBusy(false)
-      setAuthRequired(true)
+      window.location.assign('/auth/login?next=%2Fcaskets')
       return
     }
     const { data, error: requestError } = await supabase.rpc('create_rush_order', {
@@ -81,15 +98,6 @@ export function RushOrderForm({ casket }: { casket: CatalogCasket }) {
           <Link href={`/track?reference=${encodeURIComponent(reference)}`} className="mt-2 inline-block text-sm font-semibold text-primary underline underline-offset-4">Track your request</Link>
           <Link href="/account" className="mt-2 block text-sm font-semibold text-primary underline underline-offset-4">View your customer account</Link>
         </div>
-      ) : authRequired ? (
-        <div className="mt-4 rounded-xl bg-muted p-4" role="status">
-          <p className="font-semibold">Sign in to send this request</p>
-          <p className="mt-1 text-sm text-muted-foreground">Sign in or create an account first. Then return to the casket catalog and submit your request so its status and reference appear in your account.</p>
-          <div className="mt-4 flex flex-wrap gap-3">
-            <Link href="/auth/login?next=%2Fcaskets" className="rounded-full bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground">Sign in</Link>
-            <Link href="/auth/sign-up?next=%2Fcaskets" className="rounded-full border border-border px-4 py-2 text-sm font-semibold">Create an account</Link>
-          </div>
-        </div>
       ) : (
         <form onSubmit={submit} className="mt-4 grid gap-3 sm:grid-cols-2">
           <label className="field-label">Full name<input className="field" name="name" autoComplete="name" minLength={2} maxLength={120} required /></label>
@@ -104,7 +112,7 @@ export function RushOrderForm({ casket }: { casket: CatalogCasket }) {
           <p className="text-xs leading-relaxed text-muted-foreground sm:col-span-2">
             Sign in before sending so this request and its tracking reference are linked to your customer account.
           </p>
-          <button className="rounded-full bg-primary px-5 py-3 text-sm font-semibold text-primary-foreground disabled:opacity-60 sm:col-span-2" type="submit" disabled={busy}>{busy ? 'Sending request…' : 'Send request'}</button>
+          <button className="rounded-full bg-primary px-5 py-3 text-sm font-semibold text-primary-foreground disabled:opacity-60 sm:col-span-2" type="button" onClick={(event) => checkSignIn(event.currentTarget.form)} disabled={busy}>{busy ? 'Checking sign-in…' : 'Send request'}</button>
           <p className="text-center text-xs text-muted-foreground sm:col-span-2">Your tracking reference will appear here after your request is successfully sent.</p>
         </form>
       )}

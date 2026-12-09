@@ -1,62 +1,57 @@
 'use client'
 
-import { useRef, useState, type FormEvent } from 'react'
+import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react'
 import Link from 'next/link'
 import { createClient } from '@/lib/supabase/client'
 import type { CatalogCasket } from '@/components/casket-card'
 
+const pendingRequestKey = 'eloria-pending-casket-request'
+
+type RushOrderDraft = {
+  casketId: string
+  quantity: string
+  name: string
+  phone: string
+  email: string
+  fulfillment: 'pickup' | 'delivery'
+  address: string
+  notes: string
+}
+
+function isRushOrderDraft(value: unknown): value is RushOrderDraft {
+  if (typeof value !== 'object' || value === null) return false
+  const draft = value as Record<string, unknown>
+  return typeof draft.casketId === 'string'
+    && (draft.quantity === '1' || draft.quantity === '2')
+    && typeof draft.name === 'string'
+    && typeof draft.phone === 'string'
+    && typeof draft.email === 'string'
+    && (draft.fulfillment === 'pickup' || draft.fulfillment === 'delivery')
+    && typeof draft.address === 'string'
+    && typeof draft.notes === 'string'
+}
+
 export function RushOrderForm({ casket }: { casket: CatalogCasket }) {
   const dialogRef = useRef<HTMLDialogElement>(null)
+  const resumedRequest = useRef(false)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   const [reference, setReference] = useState('')
   const [fulfillment, setFulfillment] = useState<'pickup' | 'delivery'>('pickup')
 
-  async function checkSignIn(form: HTMLFormElement | null) {
-    if (!form) return
-    setError('')
+  const sendRequest = useCallback(async (draft: RushOrderDraft) => {
     setBusy(true)
-    const supabase = createClient()
-    const { data: auth, error: authError } = await supabase.auth.getSession()
-    if (!auth.session) {
-      window.location.assign('/auth/login?next=%2Fcaskets')
-      return
-    }
-    if (authError) {
-      setBusy(false)
-      setError('We could not verify your sign-in. Please try again.')
-      return
-    }
-    setBusy(false)
-    form.requestSubmit()
-  }
-
-  async function submit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault()
     setError('')
-    setBusy(true)
-    const form = new FormData(event.currentTarget)
     const supabase = createClient()
-    const { data: auth, error: authError } = await supabase.auth.getSession()
-    if (!auth.session) {
-      setBusy(false)
-      window.location.assign('/auth/login?next=%2Fcaskets')
-      return
-    }
-    if (authError) {
-      setBusy(false)
-      setError('We could not verify your sign-in. Please try again.')
-      return
-    }
     const { data, error: requestError } = await supabase.rpc('create_rush_order', {
       p_casket_id: casket.id,
-      p_quantity: Number(form.get('quantity')),
-      p_customer_name: String(form.get('name') ?? ''),
-      p_customer_phone: String(form.get('phone') ?? ''),
-      p_customer_email: String(form.get('email') ?? ''),
-      p_fulfillment_method: String(form.get('fulfillment') ?? 'pickup'),
-      p_delivery_address: String(form.get('address') ?? ''),
-      p_notes: String(form.get('notes') ?? ''),
+      p_quantity: Number(draft.quantity),
+      p_customer_name: draft.name,
+      p_customer_phone: draft.phone,
+      p_customer_email: draft.email,
+      p_fulfillment_method: draft.fulfillment,
+      p_delivery_address: draft.address,
+      p_notes: draft.notes,
     })
     setBusy(false)
     if (requestError) {
@@ -69,6 +64,87 @@ export function RushOrderForm({ casket }: { casket: CatalogCasket }) {
       return
     }
     setReference(result.tracking_reference)
+  }, [casket.id])
+
+  useEffect(() => {
+    if (resumedRequest.current) return
+    const savedDraft = sessionStorage.getItem(pendingRequestKey)
+    if (!savedDraft) return
+
+    let parsedDraft: unknown
+    try {
+      parsedDraft = JSON.parse(savedDraft)
+    } catch {
+      sessionStorage.removeItem(pendingRequestKey)
+      return
+    }
+
+    if (!isRushOrderDraft(parsedDraft)) {
+      sessionStorage.removeItem(pendingRequestKey)
+      return
+    }
+    if (parsedDraft.casketId !== casket.id) return
+
+    resumedRequest.current = true
+    sessionStorage.removeItem(pendingRequestKey)
+    const draft = parsedDraft
+
+    async function resumeRequest() {
+      const supabase = createClient()
+      const { data: auth, error: authError } = await supabase.auth.getSession()
+      if (authError) {
+        setError('We could not verify your sign-in. Please try again.')
+        return
+      }
+      if (!auth.session) {
+        sessionStorage.setItem(pendingRequestKey, savedDraft)
+        return
+      }
+      dialogRef.current?.showModal()
+      await sendRequest(draft)
+    }
+
+    void resumeRequest()
+  }, [casket.id, sendRequest])
+
+  async function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    setError('')
+    setBusy(true)
+    const form = new FormData(event.currentTarget)
+    const draft: RushOrderDraft = {
+      casketId: casket.id,
+      quantity: String(form.get('quantity') ?? '1'),
+      name: String(form.get('name') ?? ''),
+      phone: String(form.get('phone') ?? ''),
+      email: String(form.get('email') ?? ''),
+      fulfillment: String(form.get('fulfillment') ?? 'pickup') === 'delivery' ? 'delivery' : 'pickup',
+      address: String(form.get('address') ?? ''),
+      notes: String(form.get('notes') ?? ''),
+    }
+    const supabase = createClient()
+    const { data: auth, error: authError } = await supabase.auth.getSession()
+    if (authError) {
+      setBusy(false)
+      setError('We could not verify your sign-in. Please try again.')
+      return
+    }
+    if (!auth.session) {
+      try {
+        sessionStorage.setItem(pendingRequestKey, JSON.stringify(draft))
+      } catch {
+        setBusy(false)
+        setError('We could not save your request. Please try again.')
+        return
+      }
+      window.location.assign('/auth/login?next=%2Fcaskets')
+      return
+    }
+    await sendRequest(draft)
+  }
+
+  function checkSignIn(form: HTMLFormElement | null) {
+    form?.requestSubmit()
   }
 
   return (
@@ -110,7 +186,7 @@ export function RushOrderForm({ casket }: { casket: CatalogCasket }) {
           <label className="field-label sm:col-span-2">Notes (optional)<textarea className="field min-h-16" name="notes" maxLength={500} /></label>
           {error && <p className="text-sm text-destructive sm:col-span-2" role="alert">{error}</p>}
           <p className="text-xs leading-relaxed text-muted-foreground sm:col-span-2">This is a request, not a confirmed order. Payment is cash only and is arranged with the funeral home.</p>
-          <button className="rounded-full bg-primary px-5 py-3 text-sm font-semibold text-primary-foreground disabled:opacity-60 sm:col-span-2" type="button" onClick={(event) => checkSignIn(event.currentTarget.form)} disabled={busy}>{busy ? 'Checking sign-in…' : 'Send request'}</button>
+          <button className="rounded-full bg-primary px-5 py-3 text-sm font-semibold text-primary-foreground disabled:opacity-60 sm:col-span-2" type="button" onClick={(event) => checkSignIn(event.currentTarget.form)} disabled={busy}>{busy ? 'Sending request…' : 'Send request'}</button>
         </form>
       )}
       </dialog>

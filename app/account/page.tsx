@@ -25,6 +25,16 @@ export default async function AccountPage() {
     supabase.from('payments').select('id,order_id,plan_id,amount_centavos,payment_type,received_at,note').order('received_at', { ascending: false }).limit(50),
     supabase.from('receipts').select('id,receipt_number,issued_at,receipt_snapshot').order('issued_at', { ascending: false }).limit(50),
   ])
+  const rushOrderIds = (orders ?? []).filter((order) => order.order_kind === 'rush').map((order) => order.id)
+  const { data: orderItems } = rushOrderIds.length
+    ? await supabase.from('order_items').select('order_id,item_name_snapshot,quantity,unit_price_centavos').in('order_id', rushOrderIds)
+    : { data: [] }
+  const itemsByOrder = new Map<string, { item_name_snapshot: string; quantity: number }[]>()
+  for (const item of orderItems ?? []) {
+    const items = itemsByOrder.get(item.order_id) ?? []
+    items.push({ item_name_snapshot: item.item_name_snapshot, quantity: item.quantity })
+    itemsByOrder.set(item.order_id, items)
+  }
   const planIds = (plans ?? []).map((plan) => plan.id)
   const { data: schedules } = planIds.length ? await supabase.from('installment_schedules').select('id,plan_id,installment_number,due_date,amount_due_centavos,amount_paid_centavos,status').in('plan_id', planIds).order('due_date') : { data: [] }
   const relatedOrderIds = [...new Set([
@@ -49,7 +59,7 @@ export default async function AccountPage() {
       <section id="profile" className="scroll-mt-6 surface p-5 sm:p-7"><div className="mb-5 flex flex-wrap items-start justify-between gap-3"><div><p className="eyebrow">Profile</p><h2 className="mt-1 font-serif text-2xl">Your contact details</h2></div><span className="rounded-full bg-muted px-3 py-1 text-xs font-semibold capitalize">{profile?.role ?? 'customer'}</span></div><p className="mb-5 text-sm text-muted-foreground">Signed in as {auth.user.email}</p><ProfileEditor name={profile?.full_name ?? ''} phone={profile?.phone ?? ''} /></section>
 
       <section id="requests" className="scroll-mt-6 surface p-5 sm:p-7"><div className="flex flex-wrap items-end justify-between gap-3"><div><p className="eyebrow">Rush Orders</p><h2 className="mt-1 font-serif text-2xl">Your recent requests</h2></div><Link href="/caskets" className="text-sm font-semibold text-primary underline underline-offset-4">Browse caskets</Link></div>
-        {(orders ?? []).filter((order) => order.order_kind === 'rush').length ? <div className="mt-5 divide-y divide-border">{(orders ?? []).filter((order) => order.order_kind === 'rush').map((order) => <div className="grid gap-3 py-4 sm:grid-cols-[1fr_auto_auto] sm:items-center" key={order.id}><div><p className="font-semibold">Request <span className="font-mono text-sm">{order.tracking_reference}</span></p><p className="mt-1 text-xs text-muted-foreground">{localDate(order.created_at)} · {order.fulfillment_method}</p><Link href={`/track?reference=${encodeURIComponent(order.tracking_reference)}`} className="mt-2 inline-block text-xs font-semibold text-primary underline underline-offset-4">Track this request</Link></div><span className="w-fit rounded-full bg-muted px-3 py-1 text-xs font-medium capitalize">{order.status.replaceAll('_', ' ')}</span><p className="text-sm font-semibold">{formatPeso(order.total_centavos)}</p></div>)}</div> : <p className="mt-5 text-sm text-muted-foreground">You do not have any Rush Order requests yet.</p>}
+        {(orders ?? []).filter((order) => order.order_kind === 'rush').length ? <div className="mt-5 divide-y divide-border">{(orders ?? []).filter((order) => order.order_kind === 'rush').map((order) => <div className="grid gap-3 py-4 sm:grid-cols-[1fr_auto_auto] sm:items-center" key={order.id}><div><p className="font-semibold">Request <span className="font-mono text-sm">{order.tracking_reference}</span></p>{(itemsByOrder.get(order.id) ?? []).map((item, index) => <p key={`${order.id}-${index}`} className="mt-1 text-sm">{item.item_name_snapshot} × {item.quantity}</p>)}<p className="mt-1 text-xs text-muted-foreground">{localDate(order.created_at)} · {order.fulfillment_method}</p><Link href={`/track?reference=${encodeURIComponent(order.tracking_reference)}`} className="mt-2 inline-block text-xs font-semibold text-primary underline underline-offset-4">Track this request</Link></div><span className="w-fit rounded-full bg-muted px-3 py-1 text-xs font-medium capitalize">{order.status === 'confirmed' ? 'Accepted' : order.status === 'awaiting_payment' ? 'Accepted - awaiting payment' : order.status.replaceAll('_', ' ')}</span><p className="text-sm font-semibold">{formatPeso(order.total_centavos)}</p></div>)}</div> : <p className="mt-5 text-sm text-muted-foreground">You do not have any Rush Order requests yet.</p>}
       </section>
 
       <section id="plans" className="scroll-mt-6 surface p-5 sm:p-7"><div className="flex flex-wrap items-end justify-between gap-3"><div><p className="eyebrow">Pre-Need</p><h2 className="mt-1 font-serif text-2xl">Your memorial plans</h2></div><Link href="/memorial-plans" className="text-sm font-semibold text-primary underline underline-offset-4">Explore plans</Link></div>

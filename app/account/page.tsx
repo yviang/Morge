@@ -3,9 +3,9 @@ import Link from 'next/link'
 import { createClient } from '@/lib/supabase/server'
 import { formatPeso } from '@/components/casket-card'
 import { ProfileEditor } from '@/components/profile-editor'
-import { SignOutButton } from '@/components/sign-out-button'
 import { PlanClaimButton } from '@/components/plan-claim-button'
 import { CustomerReceipt } from '@/components/customer-receipt'
+import { SiteFrame } from '@/components/site-shell'
 
 export const dynamic = 'force-dynamic'
 
@@ -31,8 +31,8 @@ export default async function AccountPage() {
   for (const payment of payments ?? []) if (payment.plan_id) paidByPlan.set(payment.plan_id, (paidByPlan.get(payment.plan_id) ?? 0) + Number(payment.amount_centavos))
   const staff = profile?.role === 'administrator' || profile?.role === 'cashier'
 
-  return <main className="min-h-screen pb-16">
-    <header className="border-b border-border bg-card"><div className="page-shell flex flex-wrap items-center justify-between gap-4 py-5"><div><Link href="/" className="text-sm text-muted-foreground hover:text-foreground">← Home</Link><h1 className="mt-2 font-serif text-3xl">Your account</h1></div><div className="flex items-center gap-3">{staff && <Link href="/staff" className="rounded-full bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground">Staff dashboard</Link>}<SignOutButton /></div></div></header>
+  return <SiteFrame><main className="min-h-screen pb-16">
+    <header className="border-b border-border bg-card"><div className="page-shell flex flex-wrap items-center justify-between gap-4 py-5"><h1 className="font-serif text-3xl">Your account</h1>{staff && <Link href="/staff" className="rounded-full bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground">Staff dashboard</Link>}</div></header>
     <div className="page-shell mt-8 grid gap-6">
       <section className="surface p-5 sm:p-7"><div className="mb-5 flex flex-wrap items-start justify-between gap-3"><div><p className="eyebrow">Profile</p><h2 className="mt-1 font-serif text-2xl">Your contact details</h2></div><span className="rounded-full bg-muted px-3 py-1 text-xs font-semibold capitalize">{profile?.role ?? 'customer'}</span></div><p className="mb-5 text-sm text-muted-foreground">Signed in as {auth.user.email}</p><ProfileEditor name={profile?.full_name ?? ''} phone={profile?.phone ?? ''} /></section>
 
@@ -54,5 +54,5 @@ export default async function AccountPage() {
         {(receipts ?? []).length > 0 && <details className="mt-4 border-t border-border pt-4"><summary className="cursor-pointer text-sm font-semibold">Receipt records ({receipts?.length})</summary><div className="mt-3 grid gap-3 sm:grid-cols-2">{(receipts ?? []).map((receipt) => <CustomerReceipt key={receipt.id} receipt={receipt} />)}</div></details>}
       </section>
     </div>
-  </main>
+  </main></SiteFrame>
 }

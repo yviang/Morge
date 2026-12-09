@@ -57,7 +57,14 @@ export function PreNeedEnrollmentForm({ plan, isAuthenticated }: { plan: Package
       <p className="text-xs leading-relaxed text-muted-foreground">The request must be reviewed by staff. The installment estimate uses the funeral home&apos;s configured payment schedule; final terms are confirmed before acceptance.</p>
       {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
       <button type="submit" disabled={busy || !plan.installment_count} className="rounded-full bg-primary px-5 py-3 text-sm font-semibold text-primary-foreground disabled:opacity-60">{busy ? 'Sending request…' : 'Request enrollment'}</button>
-      {!isAuthenticated && <Link href="/auth/login" className="text-center text-xs font-semibold text-primary">Sign in or create an account</Link>}
+      {!isAuthenticated && (
+        <p className="text-center text-xs text-muted-foreground">
+          Enrollment requires an account.{' '}
+          <Link href="/auth/login" className="font-semibold text-primary underline underline-offset-4">Sign in</Link>
+          {' or '}
+          <Link href="/auth/sign-up" className="font-semibold text-primary underline underline-offset-4">create an account</Link>.
+        </p>
+      )}
     </form>
   )
 }

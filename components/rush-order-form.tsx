@@ -77,6 +77,10 @@ export function RushOrderForm({ casket }: { casket: CatalogCasket }) {
           <label className="field-label sm:col-span-2">Notes (optional)<textarea className="field min-h-16" name="notes" maxLength={500} /></label>
           {error && <p className="text-sm text-destructive sm:col-span-2" role="alert">{error}</p>}
           <p className="text-xs leading-relaxed text-muted-foreground sm:col-span-2">This is a request, not a confirmed order. Payment is cash only and is arranged with the funeral home.</p>
+          <p className="text-xs leading-relaxed text-muted-foreground sm:col-span-2">
+            No account? You can still send this request as a guest and track it with the reference number we provide.{' '}
+            <Link href="/auth/sign-up" className="font-semibold text-primary underline underline-offset-4">Create an account</Link>
+          </p>
           <button className="rounded-full bg-primary px-5 py-3 text-sm font-semibold text-primary-foreground disabled:opacity-60 sm:col-span-2" type="submit" disabled={busy}>{busy ? 'Sending request…' : 'Send request'}</button>
         </form>
       )}

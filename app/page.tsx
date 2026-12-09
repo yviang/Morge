@@ -11,7 +11,7 @@ export const dynamic = 'force-dynamic'
 export default async function HomePage() {
   const supabase = await createClient()
   const [{ data: caskets }, { data: categories }, home, faqs] = await Promise.all([
-    supabase.from('caskets').select('id,name,description,material_design,image_url,price_centavos,stock_available,stock_reserved,stock_sold,category_id').eq('active', true).order('price_centavos').limit(3),
+    supabase.from('caskets').select('id,name,description,material_design,image_url,price_centavos,stock_available,stock_reserved,stock_sold,category_id').eq('active', true).order('price_centavos').limit(9),
     supabase.from('casket_categories').select('id,name').eq('active', true),
     cms.getEntry('pages', 'home'),
     cms.getEntries('faqs'),
@@ -19,6 +19,8 @@ export default async function HomePage() {
   const categoryNames = new Map((categories ?? []).map((category) => [category.id, category.name]))
   const content = home?.data
   const featured = (caskets ?? []) as CatalogCasket[]
+  const visibleCaskets = featured.slice(0, 6)
+  const additionalCaskets = featured.slice(6)
   const faqItems = faqs.filter((faq) => faq.data.status === 'published').sort((a, b) => a.data.sortOrder - b.data.sortOrder)
 
   return (
@@ -53,7 +55,13 @@ export default async function HomePage() {
               <div><p className="eyebrow">Available now</p><h2 className="mt-3 font-serif text-3xl sm:text-4xl">Caskets, chosen with care.</h2><p className="mt-3 max-w-xl text-muted-foreground">Browse current selections and request availability. Our team will confirm every order personally.</p></div>
               <Link href="/caskets" className="inline-flex items-center gap-2 text-sm font-semibold text-primary">View all caskets <ArrowRight size={16} aria-hidden="true" /></Link>
             </div>
-            {featured.length ? <div className="mt-9 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">{featured.map((casket) => <CasketCard key={casket.id} casket={casket} categoryName={categoryNames.get(casket.category_id) ?? 'Casket'} />)}</div> : <div className="mt-9 rounded-2xl border border-dashed border-border p-8 text-center"><p className="font-medium">Casket selections are being updated.</p><p className="mt-2 text-sm text-muted-foreground">Please contact us for current availability and pricing.</p><Link href="/contact" className="mt-4 inline-block text-sm font-semibold text-primary underline underline-offset-4">Contact the funeral home</Link></div>}
+            {featured.length ? <>
+              <div className="mt-9 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">{visibleCaskets.map((casket) => <CasketCard key={casket.id} casket={casket} categoryName={categoryNames.get(casket.category_id) ?? 'Casket'} />)}</div>
+              {additionalCaskets.length > 0 && <details className="mt-8">
+                <summary className="mx-auto w-fit cursor-pointer rounded-full border border-border px-5 py-3 text-sm font-semibold text-primary">Show more caskets</summary>
+                <div className="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">{additionalCaskets.map((casket) => <CasketCard key={casket.id} casket={casket} categoryName={categoryNames.get(casket.category_id) ?? 'Casket'} />)}</div>
+              </details>}
+            </> : <div className="mt-9 rounded-2xl border border-dashed border-border p-8 text-center"><p className="font-medium">Casket selections are being updated.</p><p className="mt-2 text-sm text-muted-foreground">Please contact us for current availability and pricing.</p><Link href="/contact" className="mt-4 inline-block text-sm font-semibold text-primary underline underline-offset-4">Contact the funeral home</Link></div>}
           </div>
         </section>
 

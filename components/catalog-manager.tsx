@@ -56,16 +56,6 @@ export function CatalogManager({ caskets, categories, packages, inclusions }: { 
     if (!error) { formElement.reset(); router.refresh() }
   }
 
-  async function receiveStock(event: FormEvent<HTMLFormElement>, casketId: string) {
-    event.preventDefault()
-    const formElement = event.currentTarget
-    const form = new FormData(formElement)
-    const supabase = createClient()
-    const { error } = await supabase.rpc('receive_casket_stock', { p_casket_id: casketId, p_quantity: Number(form.get('quantity')), p_note: String(form.get('note') ?? '') })
-    setMessage(error ? error.message.slice(0, 180) : 'Stock received and ledger updated.')
-    if (!error) { formElement.reset(); router.refresh() }
-  }
-
   async function setActive(casket: CatalogCasket, active: boolean) {
     const supabase = createClient()
     const { error } = await supabase.from('caskets').update({ active, updated_at: new Date().toISOString() }).eq('id', casket.id)
@@ -78,7 +68,7 @@ export function CatalogManager({ caskets, categories, packages, inclusions }: { 
 
     <section className="surface p-5 sm:p-7"><p className="eyebrow">Categories</p><h2 className="mt-1 font-serif text-2xl">Catalog categories</h2><div className="mt-4 flex flex-wrap gap-2">{categories.map((item) => <span key={item.id} className="rounded-full bg-muted px-3 py-1.5 text-sm">{item.name}</span>)}</div><form onSubmit={createCategory} className="mt-5 grid gap-3 sm:grid-cols-[1fr_1fr_auto]"><label className="field-label">New category<input className="field" name="name" minLength={2} maxLength={80} required /></label><label className="field-label">Description<input className="field" name="description" maxLength={500} /></label><button className="self-end rounded-full border border-border px-4 py-3 text-sm font-semibold hover:bg-muted">Add category</button></form></section>
 
-    <section className="surface p-5 sm:p-7"><p className="eyebrow">Inventory</p><h2 className="mt-1 font-serif text-2xl">On-hand stock</h2><div className="mt-4 divide-y divide-border">{caskets.map((item) => <div key={item.id} className="grid gap-3 py-4 lg:grid-cols-[1fr_auto_auto_auto] lg:items-center"><div><p className="font-semibold">{item.name}</p><p className="mt-1 text-xs text-muted-foreground">Available {item.stock_available - item.stock_reserved - item.stock_sold} · Reserved {item.stock_reserved} · Sold {item.stock_sold}</p></div><p className="text-sm">{formatPeso(item.price_centavos)}</p><button type="button" onClick={() => { setEditing(item); window.scrollTo({ top: 0, behavior: 'smooth' }) }} className="rounded-full border border-border px-4 py-2 text-sm font-semibold">Edit</button><form onSubmit={(event) => receiveStock(event, item.id)} className="flex flex-wrap gap-2"><input className="field w-24" name="quantity" aria-label={`Quantity to receive for ${item.name}`} type="number" min="1" max="500" placeholder="Qty" required /><input className="field min-w-32 flex-1" name="note" aria-label={`Stock note for ${item.name}`} maxLength={300} placeholder="Receiving note" /><button className="rounded-full bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground">Receive stock</button></form><button type="button" onClick={() => setActive(item, !item.active)} className="text-left text-sm text-muted-foreground underline underline-offset-4">{item.active ? 'Deactivate' : 'Reactivate'}</button></div>)}</div></section>
+    <section className="surface p-5 sm:p-7"><p className="eyebrow">Casket products</p><h2 className="mt-1 font-serif text-2xl">Manage catalog items</h2><div className="mt-4 divide-y divide-border">{caskets.map((item) => <div key={item.id} className="flex flex-wrap items-center justify-between gap-3 py-4"><div><p className="font-semibold">{item.name}</p><p className="mt-1 text-xs text-muted-foreground">{categories.find((category) => category.id === item.category_id)?.name ?? 'Casket'} · {formatPeso(item.price_centavos)} · {item.active ? 'Visible' : 'Hidden'}</p></div><div className="flex items-center gap-4"><button type="button" onClick={() => { setEditing(item); window.scrollTo({ top: 0, behavior: 'smooth' }) }} className="rounded-full border border-border px-4 py-2 text-sm font-semibold">Edit</button><button type="button" onClick={() => setActive(item, !item.active)} className="text-sm text-muted-foreground underline underline-offset-4">{item.active ? 'Hide' : 'Show'}</button></div></div>)}</div>{message && <p className="mt-3 text-sm text-muted-foreground" role="status">{message}</p>}</section>
 
     <PackageManager packages={packages} inclusions={inclusions} caskets={caskets} />
   </div>

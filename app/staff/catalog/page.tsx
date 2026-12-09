@@ -2,6 +2,8 @@ import { redirect } from 'next/navigation'
 import Link from 'next/link'
 import { createClient } from '@/lib/supabase/server'
 import { CatalogManager } from '@/components/catalog-manager'
+import { StaffNavigation } from '@/components/staff-navigation'
+import { SignOutButton } from '@/components/sign-out-button'
 import { type CatalogCasket } from '@/components/casket-card'
 
 export const dynamic = 'force-dynamic'
@@ -18,5 +20,5 @@ export default async function StaffCatalogPage() {
     supabase.from('memorial_packages').select('id,name,description,price_centavos,down_payment_centavos,arrangement,frequency,reservation_validity_days,claim_terms,installment_count,primary_casket_id,active').order('created_at', { ascending: false }),
     supabase.from('package_inclusions').select('package_id,label,sort_order').order('sort_order'),
   ])
-  return <main className="min-h-screen pb-14"><header className="border-b border-border bg-card"><div className="page-shell flex items-center justify-between py-5"><div><Link href="/staff" className="text-sm text-muted-foreground hover:text-foreground">← Staff dashboard</Link><h1 className="mt-2 font-serif text-3xl">Catalog & inventory</h1></div><Link href="/" className="text-sm font-semibold text-primary">View website</Link></div></header><div className="page-shell mt-7"><CatalogManager caskets={(caskets ?? []) as CatalogCasket[]} categories={categories ?? []} packages={packages ?? []} inclusions={inclusions ?? []} /></div></main>
+  return <main className="min-h-screen pb-14"><header className="border-b border-border bg-card"><div className="page-shell flex flex-wrap items-center justify-between gap-4 py-5"><div><Link href="/staff" className="text-sm text-muted-foreground hover:text-foreground">← Staff dashboard</Link><h1 className="mt-2 font-serif text-3xl">Catalogs</h1></div><SignOutButton /></div></header><StaffNavigation isAdministrator /><div className="page-shell mt-7"><CatalogManager caskets={(caskets ?? []) as CatalogCasket[]} categories={categories ?? []} packages={packages ?? []} inclusions={inclusions ?? []} /></div></main>
 }

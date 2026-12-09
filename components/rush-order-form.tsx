@@ -45,7 +45,7 @@ export function RushOrderForm({ casket }: { casket: CatalogCasket }) {
       <button
         type="button"
         onClick={() => dialogRef.current?.showModal()}
-        className="mt-4 border-t border-border pt-4 text-left text-sm font-semibold text-primary"
+        className="text-left text-sm font-semibold text-primary"
       >
         Request this casket <span aria-hidden="true">→</span>
       </button>

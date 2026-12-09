@@ -8,7 +8,7 @@ import { formatPeso } from '@/components/casket-card'
 
 type PackageInfo = { id: string; price_centavos: number | string; down_payment_centavos: number | string; installment_count: number | null; frequency: 'weekly' | 'monthly'; arrangement: 'ownership' | 'reservation' }
 
-export function PreNeedEnrollmentForm({ plan }: { plan: PackageInfo }) {
+export function PreNeedEnrollmentForm({ plan, isAuthenticated }: { plan: PackageInfo; isAuthenticated: boolean }) {
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   const [reference, setReference] = useState('')
@@ -16,6 +16,7 @@ export function PreNeedEnrollmentForm({ plan }: { plan: PackageInfo }) {
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
+    const form = new FormData(event.currentTarget)
     setBusy(true)
     setError('')
     const supabase = createClient()
@@ -24,7 +25,7 @@ export function PreNeedEnrollmentForm({ plan }: { plan: PackageInfo }) {
       window.location.href = '/auth/login'
       return
     }
-    const startDate = new FormData(event.currentTarget).get('startDate')
+    const startDate = form.get('startDate')
     const { data, error: requestError } = await supabase.rpc('create_pre_need_request', {
       p_package_id: plan.id,
       p_start_date: String(startDate ?? ''),
@@ -56,7 +57,7 @@ export function PreNeedEnrollmentForm({ plan }: { plan: PackageInfo }) {
       <p className="text-xs leading-relaxed text-muted-foreground">The request must be reviewed by staff. The installment estimate uses the funeral home&apos;s configured payment schedule; final terms are confirmed before acceptance.</p>
       {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
       <button type="submit" disabled={busy || !plan.installment_count} className="rounded-full bg-primary px-5 py-3 text-sm font-semibold text-primary-foreground disabled:opacity-60">{busy ? 'Sending request…' : 'Request enrollment'}</button>
-      <Link href="/auth/login" className="text-center text-xs font-semibold text-primary">Sign in or create an account</Link>
+      {!isAuthenticated && <Link href="/auth/login" className="text-center text-xs font-semibold text-primary">Sign in or create an account</Link>}
     </form>
   )
 }

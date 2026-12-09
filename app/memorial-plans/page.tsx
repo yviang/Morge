@@ -11,6 +11,7 @@ type Plan = { id: string; name: string; description: string; price_centavos: num
 
 export default async function MemorialPlansPage() {
   const supabase = await createClient()
+  const { data: auth } = await supabase.auth.getUser()
   const { data } = await supabase.from('memorial_packages').select('id,name,description,price_centavos,down_payment_centavos,arrangement,frequency,reservation_validity_days,claim_terms,installment_count').eq('active', true).order('price_centavos')
   const plans = (data ?? []) as Plan[]
   const { data: inclusions } = plans.length ? await supabase.from('package_inclusions').select('package_id,label,sort_order').in('package_id', plans.map((plan) => plan.id)).order('sort_order') : { data: [] }
@@ -37,7 +38,7 @@ export default async function MemorialPlansPage() {
             {count > 0 ? <div className="mt-4 rounded-lg bg-muted p-3 text-sm"><p className="font-medium">{count} {plan.frequency} installments after the down payment</p><p className="mt-1 text-muted-foreground">{formatPeso(base)} each, with the first {extra} payment{extra === 1 ? '' : 's'} adjusted by one centavo.</p></div> : <p className="mt-4 text-sm text-destructive">Enrollment is not available until the schedule is configured.</p>}
             {byPlan.get(plan.id)?.length ? <div className="mt-5"><p className="text-sm font-semibold">Included</p><ul className="mt-2 grid gap-2 text-sm text-muted-foreground">{byPlan.get(plan.id)?.map((label) => <li key={label} className="flex gap-2"><span className="text-primary" aria-hidden="true">✓</span>{label}</li>)}</ul></div> : null}
             <p className="mt-4 text-xs leading-relaxed text-muted-foreground">{plan.arrangement === 'reservation' ? `Reservation validity: ${plan.reservation_validity_days ? `${plan.reservation_validity_days} days` : 'to be confirmed with the funeral home'}. ` : ''}{plan.claim_terms}</p>
-            <div className="mt-auto pt-3"><PreNeedEnrollmentForm plan={plan} /></div>
+            <div className="mt-auto pt-3"><PreNeedEnrollmentForm plan={plan} isAuthenticated={Boolean(auth.user)} /></div>
           </article>
         })}</div> : <div className="mt-10 rounded-2xl border border-dashed border-border p-8 text-center"><p className="font-medium">Memorial plans are being prepared.</p><p className="mt-2 text-sm text-muted-foreground">Contact us to discuss future planning options.</p></div>}
       </main>

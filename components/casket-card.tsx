@@ -38,7 +38,11 @@ export function CasketCard({ casket, categoryName }: { casket: CatalogCasket; ca
         <div className="mt-auto flex items-end justify-between gap-3 pt-5">
           <p className="text-lg font-semibold">{formatPeso(casket.price_centavos)}</p>
         </div>
-        {available > 0 && <RushOrderForm casket={casket} />}
+        <div className="mt-4 border-t border-border pt-4">
+          {available > 0
+            ? <RushOrderForm casket={casket} />
+            : <p className="text-sm text-muted-foreground">Requests unavailable</p>}
+        </div>
       </div>
     </article>
   )

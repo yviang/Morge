@@ -1,5 +1,5 @@
 import Link from 'next/link'
-import { ArrowUpRight } from 'lucide-react'
+import { SiteAuthActions } from '@/components/site-auth-actions'
 
 const links = [
   { href: '/caskets', label: 'Caskets' },
@@ -23,12 +23,7 @@ export function SiteHeader() {
           {links.map((link) => <Link key={link.href} href={link.href} className="transition-colors hover:text-foreground">{link.label}</Link>)}
           <Link href="/track" className="transition-colors hover:text-foreground">Track a request</Link>
         </nav>
-        <div className="flex items-center gap-3 text-sm">
-          <Link href="/auth/login" className="font-medium text-foreground hover:text-primary">Sign in</Link>
-          <Link href="/auth/sign-up" className="inline-flex items-center gap-1.5 rounded-full bg-primary px-4 py-2.5 font-medium text-primary-foreground transition hover:opacity-90">
-            Create account <ArrowUpRight aria-hidden="true" size={15} />
-          </Link>
-        </div>
+        <SiteAuthActions />
       </div>
     </header>
   )

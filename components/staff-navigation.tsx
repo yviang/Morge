@@ -1,16 +1,17 @@
 import Link from 'next/link'
-import { Boxes, ClipboardList, Home, Package, Receipt } from 'lucide-react'
+import { BookOpen, Boxes, ClipboardList, Home, Package, Receipt } from 'lucide-react'
 import { SignOutButton } from '@/components/sign-out-button'
 
 const navigation = [
   { href: '/staff#overview', label: 'Overview', section: 'overview', icon: Home },
   { href: '/staff/catalog', label: 'Catalogs', section: 'catalog', icon: Package, adminOnly: true },
+  { href: '/staff/plans', label: 'Memorial plans', section: 'plans', icon: BookOpen, adminOnly: true },
   { href: '/staff/inventory', label: 'Inventory', section: 'inventory', icon: Boxes, adminOnly: true },
   { href: '/staff#orders', label: 'Order management', section: 'orders', icon: ClipboardList },
   { href: '/staff#transactions', label: 'Cash transactions', section: 'transactions', icon: Receipt },
 ]
 
-type StaffSection = 'overview' | 'catalog' | 'inventory'
+type StaffSection = 'overview' | 'catalog' | 'plans' | 'inventory'
 
 export function StaffNavigation({
   isAdministrator,

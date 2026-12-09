@@ -56,10 +56,30 @@ export function AuthForm({ mode }: { mode: 'login' | 'sign-up' }) {
       return
     }
 
-    const { error } = await supabase.auth.signInWithPassword({ email, password })
+    const { data, error } = await supabase.auth.signInWithPassword({ email, password })
+    if (error) {
+      setBusy(false)
+      setIsError(true)
+      setMessage(authErrorMessage(error.code, false))
+      return
+    }
+
+    const { data: profile, error: profileError } = await supabase
+      .from('profiles')
+      .select('role')
+      .eq('id', data.user.id)
+      .maybeSingle()
     setBusy(false)
-    if (error) { setIsError(true); setMessage(authErrorMessage(error.code, false)); return }
-    router.replace('/account')
+    if (profileError) {
+      setIsError(true)
+      setMessage('Signed in, but we could not load your account role. Please try again or contact the administrator.')
+      return
+    }
+
+    const destination = profile?.role === 'administrator' || profile?.role === 'cashier'
+      ? '/staff'
+      : '/account'
+    router.replace(destination)
     router.refresh()
   }
 

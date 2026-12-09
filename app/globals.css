@@ -27,27 +27,27 @@
   --radius-xl: calc(var(--radius) * 1.4);
   --font-sans: var(--geist-sans), Arial, sans-serif;
   --font-mono: var(--geist-mono), monospace;
-  --font-serif: Georgia, 'Times New Roman', serif;
+  --font-serif: var(--font-heading), Georgia, 'Times New Roman', serif;
 }
 
 :root {
   color-scheme: light;
-  --background: #f6f7f3;
-  --foreground: #1f2c27;
+  --background: #f8f6fb;
+  --foreground: #2c2335;
   --card: #ffffff;
-  --card-foreground: #1f2c27;
-  --primary: #365e4c;
+  --card-foreground: #2c2335;
+  --primary: #6b4e8a;
   --primary-foreground: #ffffff;
-  --muted: #e9ede8;
-  --muted-foreground: #69766e;
-  --border: color-mix(in srgb, #1f2c27 13%, transparent);
-  --input: color-mix(in srgb, #1f2c27 16%, transparent);
-  --ring: #365e4c;
-  --accent: #b39a68;
-  --accent-foreground: #1f2c27;
+  --muted: #f0ebf4;
+  --muted-foreground: #716779;
+  --border: color-mix(in srgb, #2c2335 13%, transparent);
+  --input: color-mix(in srgb, #2c2335 16%, transparent);
+  --ring: #6b4e8a;
+  --accent: #c7b1d8;
+  --accent-foreground: #2c2335;
   --destructive: #a2473d;
   --sidebar: #ffffff;
-  --sidebar-foreground: #1f2c27;
+  --sidebar-foreground: #2c2335;
   --radius: 0.75rem;
 }
 
@@ -58,17 +58,39 @@
   a { color: inherit; text-decoration: none; }
   button, input, select, textarea { font: inherit; }
   button, a, input, select, textarea { -webkit-tap-highlight-color: transparent; }
-  :focus-visible { outline: 3px solid color-mix(in srgb, #365e4c 46%, transparent); outline-offset: 3px; }
-  ::selection { background: #365e4c; color: #ffffff; }
+  :focus-visible { outline: 3px solid color-mix(in srgb, #6b4e8a 46%, transparent); outline-offset: 3px; }
+  ::selection { background: #6b4e8a; color: #ffffff; }
 }
 
 @layer components {
   .page-shell { width: min(100% - 2.5rem, 1180px); margin-inline: auto; }
   .section-space { padding-block: clamp(3.5rem, 7vw, 6.5rem); }
+  .auth-background {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    background:
+      radial-gradient(ellipse at 14% 18%, rgb(199 177 216 / 32%), transparent 30rem),
+      radial-gradient(ellipse at 88% 84%, rgb(107 78 138 / 12%), transparent 28rem),
+      var(--background);
+  }
+  .auth-background::before,
+  .auth-background::after {
+    position: absolute;
+    z-index: -1;
+    width: clamp(18rem, 42vw, 36rem);
+    aspect-ratio: 1;
+    border: 1px solid rgb(107 78 138 / 12%);
+    border-radius: 50%;
+    content: '';
+    pointer-events: none;
+  }
+  .auth-background::before { top: -13rem; left: -11rem; }
+  .auth-background::after { right: -12rem; bottom: -19rem; }
   .eyebrow { color: var(--primary); font-size: .75rem; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; }
   .field { width: 100%; min-height: 2.9rem; border: 1px solid var(--input); border-radius: .65rem; background: var(--card); padding: .75rem .9rem; color: var(--foreground); }
   .field::placeholder { color: var(--muted-foreground); }
-  .field:focus { border-color: var(--primary); outline: 3px solid color-mix(in srgb, #365e4c 16%, transparent); }
+  .field:focus { border-color: var(--primary); outline: 3px solid color-mix(in srgb, #6b4e8a 16%, transparent); }
   .field-label { display: grid; gap: .45rem; color: var(--foreground); font-size: .875rem; font-weight: 600; }
   .surface { border: 1px solid var(--border); border-radius: 1rem; background: var(--card); }
   .prose-content { color: var(--muted-foreground); font-size: 1rem; line-height: 1.7; }
@@ -80,6 +102,18 @@
 }
 
 .receipt-details { display: none; }
+dialog.order-dialog {
+  width: min(32rem, calc(100vw - 2rem));
+  max-height: min(42rem, calc(100vh - 2rem));
+  margin: auto;
+  overflow-y: auto;
+  border: 1px solid var(--border);
+  border-radius: 1rem;
+  padding: 1.25rem;
+  background: var(--card);
+  color: var(--foreground);
+}
+dialog.order-dialog::backdrop { background: rgb(28 20 36 / 48%); }
 @media print {
   body[data-receipt-printing] * { visibility: hidden !important; }
   body[data-receipt-printing] [data-print-visible='true'],

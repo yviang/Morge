@@ -17,9 +17,10 @@ export function CatalogManager({ caskets, categories, packages, inclusions }: { 
 
   async function saveCasket(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
+    const formElement = event.currentTarget
     setBusy(true)
     setMessage('')
-    const form = new FormData(event.currentTarget)
+    const form = new FormData(formElement)
     const file = form.get('image') as File | null
     const supabase = createClient()
     let imageUrl = editing?.image_url ?? ''
@@ -42,25 +43,27 @@ export function CatalogManager({ caskets, categories, packages, inclusions }: { 
     const result = await response.json()
     setBusy(false)
     setMessage(response.ok ? (editing ? 'Product updated.' : 'Product added.') : result.error)
-    if (response.ok) { setEditing(null); event.currentTarget.reset(); router.refresh() }
+    if (response.ok) { setEditing(null); formElement.reset(); router.refresh() }
   }
 
   async function createCategory(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
-    const form = new FormData(event.currentTarget)
+    const formElement = event.currentTarget
+    const form = new FormData(formElement)
     const supabase = createClient()
     const { error } = await supabase.from('casket_categories').insert({ name: String(form.get('name') ?? '').trim(), description: String(form.get('description') ?? '').trim(), sort_order: categories.length })
     setMessage(error ? error.message.slice(0, 160) : 'Category added.')
-    if (!error) { event.currentTarget.reset(); router.refresh() }
+    if (!error) { formElement.reset(); router.refresh() }
   }
 
   async function receiveStock(event: FormEvent<HTMLFormElement>, casketId: string) {
     event.preventDefault()
-    const form = new FormData(event.currentTarget)
+    const formElement = event.currentTarget
+    const form = new FormData(formElement)
     const supabase = createClient()
     const { error } = await supabase.rpc('receive_casket_stock', { p_casket_id: casketId, p_quantity: Number(form.get('quantity')), p_note: String(form.get('note') ?? '') })
     setMessage(error ? error.message.slice(0, 180) : 'Stock received and ledger updated.')
-    if (!error) { event.currentTarget.reset(); router.refresh() }
+    if (!error) { formElement.reset(); router.refresh() }
   }
 
   async function setActive(casket: CatalogCasket, active: boolean) {
@@ -89,7 +92,8 @@ function PackageManager({ packages, inclusions, caskets }: { packages: PackageRo
 
   async function save(event: FormEvent<HTMLFormElement>) {
     event.preventDefault(); setBusy(true); setMessage('')
-    const form = new FormData(event.currentTarget)
+    const formElement = event.currentTarget
+    const form = new FormData(formElement)
     const values = {
       id: editing?.id ?? null, name: String(form.get('name') ?? '').trim(), description: String(form.get('description') ?? '').trim(),
       priceCentavos: Math.round(Number(form.get('price')) * 100), downPaymentCentavos: Math.round(Number(form.get('downPayment')) * 100),
@@ -101,7 +105,7 @@ function PackageManager({ packages, inclusions, caskets }: { packages: PackageRo
     const response = await fetch('/api/staff/packages', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(values) })
     const result = await response.json(); setBusy(false)
     setMessage(response.ok ? 'Plan saved with its configured terms.' : result.error)
-    if (response.ok) { setEditing(null); event.currentTarget.reset(); router.refresh() }
+    if (response.ok) { setEditing(null); formElement.reset(); router.refresh() }
   }
 
   async function setActive(plan: PackageRow, active: boolean) {
